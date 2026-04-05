@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>স্ট্রাকচারাল ড্রয়িং - সম্পূর্ণ ব্যাখ্যা | JS Rose Garden</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Serif+Bengali:wght@400;700&display=swap');
+
+  :root {
+    --primary: #1a3a5c;
+    --accent: #e8a020;
+    --light-bg: #f5f0e8;
+    --card-bg: #ffffff;
+    --text: #1c1c2e;
+    --muted: #6b7280;
+    --border: #ddd5c4;
+    --success: #166534;
+    --info-bg: #eff6ff;
+    --warn-bg: #fffbeb;
+    --tip-bg: #f0fdf4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--light-bg);
+    color: var(--text);
+    line-height: 1.9;
+    font-size: 16px;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: linear-gradient(135deg, #0f2744 0%, #1a3a5c 60%, #204870 100%);
+    color: white;
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,.03) 40px, rgba(255,255,255,.03) 80px);
+  }
+  .site-header h1 {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 2rem; font-weight: 700;
+    letter-spacing: 0.5px; position: relative;
+  }
+  .site-header .subtitle {
+    margin-top: 10px; font-size: 1rem;
+    color: #a8c4e0; position: relative;
+  }
+  .badge-row {
+    display: flex; justify-content: center; gap: 12px;
+    flex-wrap: wrap; margin-top: 18px; position: relative;
+  }
+  .badge {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: .82rem; color: #d4e8f8;
+  }
+
+  /* ─── TOC ─── */
+  .toc-wrapper {
+    max-width: 920px; margin: 36px auto 0;
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    padding: 32px 36px;
+  }
+  .toc-wrapper h2 {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1.3rem; color: var(--primary);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px; margin-bottom: 20px;
+  }
+  .toc-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .toc-grid a {
+    text-decoration: none; color: var(--primary);
+    font-size: .88rem; padding: 7px 12px;
+    border-radius: 6px; border: 1px solid var(--border);
+    transition: all .2s;
+  }
+  .toc-grid a:hover { background: var(--primary); color: white; }
+
+  /* ─── MAIN ─── */
+  .main-content { max-width: 920px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* ─── SHEET CARD ─── */
+  .sheet-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.07);
+    margin-bottom: 48px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .sheet-header {
+    background: linear-gradient(90deg, var(--primary), #2a5080);
+    color: white; padding: 18px 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .sheet-number {
+    background: var(--accent);
+    color: #1a1a1a; font-weight: 700;
+    border-radius: 8px; padding: 5px 14px;
+    font-size: .9rem; white-space: nowrap;
+  }
+  .sheet-title { font-family: 'Noto Serif Bengali', serif; font-size: 1.15rem; }
+  .sheet-body { padding: 28px 32px; }
+
+  /* ─── SECTION INSIDE CARD ─── */
+  .section {
+    margin-bottom: 28px;
+  }
+  .section-title {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--primary);
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* ─── CALL-OUT BOXES ─── */
+  .callout {
+    border-radius: 8px; padding: 16px 20px;
+    margin: 14px 0; font-size: .93rem;
+    border-left: 4px solid;
+  }
+  .callout.info { background: var(--info-bg); border-color: #3b82f6; }
+  .callout.tip  { background: var(--tip-bg);  border-color: #22c55e; }
+  .callout.warn { background: var(--warn-bg); border-color: var(--accent); }
+  .callout strong { display: block; margin-bottom: 4px; font-size: .9rem; }
+
+  /* ─── DATA TABLE ─── */
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: .9rem; margin: 14px 0;
+  }
+  th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f9f6f0; }
+
+  /* ─── ANALOGY BOX ─── */
+  .analogy {
+    background: linear-gradient(135deg, #fff7e6, #fdf3d7);
+    border: 1px solid #f5c842;
+    border-radius: 10px; padding: 18px 22px;
+    margin: 14px 0; font-size: .92rem;
+  }
+  .analogy .label {
+    font-weight: 700; color: #92400e;
+    font-size: .82rem; text-transform: uppercase;
+    letter-spacing: .8px; margin-bottom: 6px;
+  }
+
+  /* ─── SPEC LIST ─── */
+  .spec-list { list-style: none; padding: 0; }
+  .spec-list li {
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: .93rem;
+  }
+  .spec-list li:last-child { border: none; }
+  .spec-list .key {
+    font-weight: 600; color: var(--primary);
+    display: inline-block; min-width: 200px;
+  }
+
+  /* ─── STEP LIST ─── */
+  .step-list { counter-reset: step; padding: 0; list-style: none; }
+  .step-list li {
+    display: flex; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid #eee;
+  }
+  .step-list li::before {
+    counter-increment: step;
+    content: counter(step);
+    background: var(--accent); color: #1a1a1a;
+    font-weight: 700; font-size: .85rem;
+    min-width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  p { margin-bottom: 10px; }
+  strong { color: var(--primary); }
+
+  @media (max-width: 640px) {
+    .sheet-body { padding: 18px 16px; }
+    .spec-list .key { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<header class="site-header">
+  <h1>🏗️ স্ট্রাকচারাল ড্রয়িং — সম্পূর্ণ ব্যাখ্যা</h1>
+  <p class="subtitle">JS Rose Garden | ৭-তলা আবাসিক ভবন | ৫৩/৯ হাজী আউলাদ হোসেন লেন, পশ্চিম রায়েরবাগ, মাতুয়াইল, যাত্রাবাড়ী, ঢাকা-১৩৬২</p>
+  <div class="badge-row">
+    <span class="badge">🔢 মোট শিট: ৫৮টি</span>
+    <span class="badge">🏠 ৭ তলা রেসিডেন্শিয়াল</span>
+    <span class="badge">📐 BNBC 2020 / ACI 318</span>
+    <span class="badge">🔩 পাইল ফাউন্ডেশন</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     TABLE OF CONTENTS
+══════════════════════════════════════════════ -->
+<div class="toc-wrapper">
+  <h2>📋 সূচিপত্র</h2>
+  <div class="toc-grid">
+    <a href="#s00">S-00: কভার পেজ</a>
+    <a href="#s01">S-01: জেনারেল নোটস (পার্ট ১)</a>
+    <a href="#s02">S-02: জেনারেল নোটস (পার্ট ২)</a>
+    <a href="#s03">S-03: কলাম লেআউট</a>
+    <a href="#s04">S-04: কলাম বার শিডিউল</a>
+    <a href="#s05">S-05: পাইল লেআউট</a>
+    <a href="#s06">S-06: পাইল ক্যাপ লেআউট (১)</a>
+    <a href="#s07">S-07: পাইল ক্যাপ লেআউট (২)</a>
+    <a href="#s08">S-08: পাইলের লং সেকশন</a>
+    <a href="#s09">S-09: PC2 পাইল ক্যাপ সেকশন</a>
+    <a href="#s10">S-10: PC3 পাইল ক্যাপ সেকশন</a>
+    <a href="#s11">S-11: PC4 পাইল ক্যাপ সেকশন</a>
+    <a href="#s12">S-12: গ্রেড বিম ডিটেইলস</a>
+    <a href="#s13">S-13: পাইল ক্যাপ শিডিউল</a>
+    <a href="#s14">S-14: সেপটিক ট্যাংক ও UGWR প্ল্যান</a>
+    <a href="#s15">S-15: আন্ডারগ্রাউন্ড ওয়াটার রিজার্ভার</a>
+    <a href="#s16">S-16: সেপটিক ট্যাংক ডিটেইলস</a>
+    <a href="#s17">S-17: গ্রেড বিম লেআউট</a>
+    <a href="#s18">S-18: গ্রেড বিম রিইনফোর্সমেন্ট</a>
+    <a href="#s19">S-19: গ্রাউন্ড ফ্লোর স্ল্যাব</a>
+    <a href="#s20">S-20: গ্রাউন্ড ফ্লোর স্টেয়ার</a>
+    <a href="#s21">S-21: ১ম–৬ষ্ঠ ফ্লোর স্টেয়ার</a>
+    <a href="#s22">S-22: ৫ম–৬ষ্ঠ ফ্লোর ডুপ্লেক্স স্টেয়ার</a>
+    <a href="#s23">S-23: গ্রাউন্ড ফ্লোর বিম লেআউট</a>
+    <a href="#s24">S-24: গ্রাউন্ড ফ্লোর বিম রিইনফ</a>
+    <a href="#s25">S-25: গ্রাউন্ড ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s26">S-26: ১ম ফ্লোর বিম লেআউট</a>
+    <a href="#s27">S-27: ১ম ফ্লোর বিম রিইনফ</a>
+    <a href="#s28">S-28: ১ম ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s29">S-29: ২য় ফ্লোর বিম লেআউট</a>
+    <a href="#s30">S-30: ২য় ফ্লোর বিম রিইনফ</a>
+    <a href="#s31">S-31: ২য় ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s32">S-32: ৩য় ফ্লোর বিম লেআউট</a>
+    <a href="#s33">S-33: ৩য় ফ্লোর বিম রিইনফ</a>
+    <a href="#s34">S-34: ৩য় ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s35">S-35: ৪র্থ ফ্লোর বিম লেআউট</a>
+    <a href="#s36">S-36: ৪র্থ ফ্লোর বিম রিইনফ</a>
+    <a href="#s37">S-37: ৪র্থ ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s38">S-38: ৫ম ফ্লোর বিম লেআউট</a>
+    <a href="#s39">S-39: ৫ম ফ্লোর বিম রিইনফ</a>
+    <a href="#s40">S-40: ৫ম ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s41">S-41: ৬ষ্ঠ ফ্লোর বিম লেআউট</a>
+    <a href="#s42">S-42: ৬ষ্ঠ ফ্লোর বিম রিইনফ</a>
+    <a href="#s43">S-43: ৬ষ্ঠ ফ্লোর স্ল্যাব রিইনফ</a>
+    <a href="#s44">S-44: লিফট মেশিন রুম বটম বিম</a>
+    <a href="#s45">S-45: লিফট মেশিন রুম বিম রিইনফ</a>
+    <a href="#s46">S-46: লিফট মেশিন রুম স্ল্যাব</a>
+    <a href="#s47">S-47: রুফ টপ বিম লেআউট</a>
+    <a href="#s48">S-48: রুফ টপ বিম রিইনফ</a>
+    <a href="#s49">S-49: রুফ টপ স্ল্যাব</a>
+    <a href="#s50">S-50: ওভারহেড ট্যাংক বটম বিম</a>
+    <a href="#s51">S-51: ওভারহেড ট্যাংক বটম বিম রিইনফ</a>
+    <a href="#s52">S-52: ওভারহেড ট্যাংক বটম স্ল্যাব</a>
+    <a href="#s53">S-53: ওভারহেড ট্যাংক টপ বিম</a>
+    <a href="#s54">S-54: ওভারহেড ট্যাংক টপ বিম রিইনফ</a>
+    <a href="#s55">S-55: ওভারহেড ট্যাংক টপ স্ল্যাব</a>
+    <a href="#s56">S-56: লিন্টেল, ফলস স্ল্যাব, সানশেড</a>
+    <a href="#s57">S-57: বাউন্ডারি ওয়াল ফুটিং</a>
+    <a href="#s58">S-58: ওভারহেড ট্যাংক সেকশন</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════ -->
+<div class="main-content">
+
+<!-- ═══════════════ S-00 COVER ═══════════════ -->
+<div class="sheet-card" id="s00">
+  <div class="sheet-header">
+    <span class="sheet-number">S-00</span>
+    <span class="sheet-title">কভার পেজ — প্রজেক্ট পরিচিতি</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">📌 এই পেজে কী আছে?</div>
+      <p>এটি পুরো স্ট্রাকচারাল ড্রয়িং সেটের <strong>প্রথম পেজ</strong> — মূলত প্রজেক্টের পরিচয়পত্র।</p>
+      <ul class="spec-list">
+        <li><span class="key">প্রজেক্টের নাম:</span> JS Rose Garden</li>
+        <li><span class="key">ভবনের ধরন:</span> প্রস্তাবিত ৭-তলা আবাসিক ভবন</li>
+        <li><span class="key">ঠিকানা:</span> ৫৩/৯ হাজী আউলাদ হোসেন লেন, পশ্চিম রায়েরবাগ, মাতুয়াইল, যাত্রাবাড়ী, ঢাকা-১৩৬২</li>
+        <li><span class="key">ডিজাইন ফার্ম:</span> Green Architect (ঢাকা ও কুষ্টিয়া অফিস)</li>
+        <li><span class="key">যোগাযোগ:</span> +8801744 495886 | greeninfo222@gmail.com</li>
+      </ul>
+    </div>
+    <div class="analogy">
+      <div class="label">🏠 বাস্তব উদাহরণ</div>
+      কভার পেজটি ঠিক একটি বইয়ের প্রচ্ছদের মতো। আপনি যখন কোনো বই তুলে নেন, প্রথমেই দেখতে পান — বইয়ের নাম, লেখক, প্রকাশক। ঠিক একইভাবে এই কভার পেজ দেখলেই বোঝা যায় — কোন ভবনের জন্য, কোথায়, কে ডিজাইন করেছে।
+    </div>
+    <div class="section">
+      <div class="section-title">📄 শিট তালিকা (S-01 থেকে S-58)</div>
+      <p>কভার পেজে পুরো ড্রয়িং সেটের <strong>৫৮টি শিটের তালিকা</strong> দেওয়া আছে। এতে প্রতিটি শিটের নম্বর ও বিষয় উল্লেখ করা হয়েছে — যেমন পাইল লেআউট, বিম ডিটেইল, স্ল্যাব রিইনফোর্সমেন্ট ইত্যাদি।</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-01 GENERAL NOTES ═══════════════ -->
+<div class="sheet-card" id="s01">
+  <div class="sheet-header">
+    <span class="sheet-number">S-01</span>
+    <span class="sheet-title">জেনারেল নোটস — সাধারণ নির্দেশনা (অংশ ১)</span>
+  </div>
+  <div class="sheet-body">
+
+    <div class="callout info">
+      <strong>💡 এই পেজটি কেন গুরুত্বপূর্ণ?</strong>
+      এই পেজে পুরো ভবনের নির্মাণের জন্য মূল নিয়মকানুন দেওয়া আছে। সাইটে কাজ করার সময় সবাই এই নোটস মেনে চলেন। এটাকে বলা যায় ভবনের "সংবিধান"।
+    </div>
+
+    <div class="section">
+      <div class="section-title">১. সাধারণ নীতি (General)</div>
+      <p>ডিজাইন পদ্ধতি: <strong>BNBC (Bangladesh National Building Code) 2020</strong> এবং <strong>ACI 318-08</strong> অনুসরণ করা হয়েছে।</p>
+      <div class="analogy">
+        <div class="label">🔍 সহজ ভাষায়</div>
+        BNBC হলো বাংলাদেশের জাতীয় ভবন বিধিমালা — যেমন দেশের আইনকানুন যা সবাইকে মানতে হয়। ACI হলো আমেরিকান কংক্রিট ইন্সটিটিউটের মানদণ্ড, যা আন্তর্জাতিকভাবে স্বীকৃত।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">২. ফাউন্ডেশন (Foundation)</div>
+      <ul class="spec-list">
+        <li><span class="key">ফাউন্ডেশনের ধরন:</span> Deep Foundation (গভীর ভিত্তি) — পাইল ফাউন্ডেশন</li>
+        <li><span class="key">মাটির বহন ক্ষমতা:</span> "Soil Prokausoli & Survey" কোম্পানির মাটি পরীক্ষার রিপোর্ট অনুযায়ী নির্ধারিত</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">🌳 বাস্তব উদাহরণ</div>
+        ভবনের ফাউন্ডেশন হলো গাছের শিকড়ের মতো। যত গভীর ও শক্ত শিকড়, গাছ তত মজবুত। এই ভবনে ৫৫ ফুট গভীর পাইল ব্যবহার করা হয়েছে কারণ উপরের মাটি নরম — তাই শক্ত মাটি পর্যন্ত পৌঁছাতে হয়।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৩. কংক্রিটের শক্তি (Concrete Strength — f'c)</div>
+      <table>
+        <tr><th>কংক্রিটের ব্যবহার</th><th>শক্তি (MPa)</th><th>শক্তি (psi)</th></tr>
+        <tr><td>কলাম, ফাউন্ডেশন, UGWR</td><td>24.5 MPa</td><td>3500 psi</td></tr>
+        <tr><td>বিম ও স্ল্যাব</td><td>21 MPa</td><td>3000 psi</td></tr>
+        <tr><td>পাইল ক্যাপ</td><td>24.1 MPa (min.)</td><td>3500 psi</td></tr>
+      </table>
+      <div class="callout tip">
+        <strong>🧱 MPa কী?</strong>
+        MPa = Mega Pascal = চাপের একক। কংক্রিট কতটা চাপ সহ্য করতে পারবে সেটাই f'c। যেমন 24.5 MPa মানে প্রতি বর্গমিলিমিটারে 24.5 কেজি ওজন সহ্য করতে পারবে। পাথর ভাঙার কলে যেমন পাথর চাপ দিয়ে ভাঙে, সেটাই মূলত কংক্রিটের চাপ-শক্তির পরীক্ষা।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">৭ম দিনের শক্তি:</span> কমপক্ষে 20 MPa</li>
+        <li><span class="key">২৮তম দিনের শক্তি:</span> কমপক্ষে 27.5 MPa</li>
+        <li><span class="key">সিমেন্ট:</span> Ordinary Portland Cement (OPC) বা Portland Composite Cement (PCC/CEM II)</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৪. কংক্রিটের উপাদান (Aggregates)</div>
+      <ul class="spec-list">
+        <li><span class="key">মোটা পাথর (Coarse Aggregate):</span> 20mm ডাউন গ্রেড স্টোন চিপস — কলাম, ফুটিং ও UGWR-এর জন্য। স্ল্যাব/স্টেয়ার/বিমে ইট চিপসও ব্যবহার করা যাবে।</li>
+        <li><span class="key">বালি (Fine Aggregate):</span> FM (Fineness Modulus) ন্যূনতম 2.50 — সিলেটি বালি বাঞ্ছনীয়</li>
+        <li><span class="key">পানি:</span> পানযোগ্য (Potable) পরিষ্কার পানি</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">🍰 রান্নার উদাহরণ</div>
+        কংক্রিট তৈরি ঠিক কেকের মতো — সিমেন্ট (আটা), বালি (চিনি), পাথর (বাদাম), পানি (ডিম/দুধ)। সঠিক অনুপাতে না মেশালে কেক ভালো হয় না, একইভাবে কংক্রিটও শক্ত হয় না।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৫. কিউরিং (Curing) — কংক্রিট শুকানোর পদ্ধতি</div>
+      <p>কংক্রিট ঢালার পর তাকে ধীরে ধীরে শক্ত করতে হয় — হঠাৎ শুকালে ফাটল ধরে।</p>
+      <ul class="step-list">
+        <li><strong>অনুভূমিক সারফেস:</strong> পানি জমিয়ে রাখা (Ponding)</li>
+        <li><strong>অন্য সারফেস:</strong> ভেজা চটের বস্তা দিয়ে ঢেকে রাখা বা হোসপাইপে পানি স্প্রে করা</li>
+        <li><strong>কিউরিং সময়:</strong> কমপক্ষে ১৪ দিন</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">🌱 বাস্তব উদাহরণ</div>
+        নতুন বপন করা বীজকে যেমন নিয়মিত পানি দিতে হয় — খুব বেশি বা খুব কম নয়। একইভাবে কংক্রিটকেও নিয়ন্ত্রিতভাবে আর্দ্র রাখতে হয় যেন রাসায়নিক বিক্রিয়া (hydration) সঠিকভাবে হয়।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৬. স্টিল রিইনফোর্সমেন্ট (Steel Reinforcement)</div>
+      <ul class="spec-list">
+        <li><span class="key">রড গ্রেড:</span> B 420 DWR (60 Grade) — Deformed (আঁটি কাটা) রড</li>
+        <li><span class="key">ইল্ড স্ট্রেংথ (fy):</span> 420 MPa (60,000 psi)</li>
+        <li><span class="key">কলাম ও পাইল ক্যাপ রড:</span> B 420 DWR</li>
+        <li><span class="key">স্টিরাপ/টাই বার:</span> 60 Grade</li>
+      </ul>
+      <div class="callout tip">
+        <strong>🔩 Deformed Bar কী?</strong>
+        সাধারণ লোহার রডের গায়ে আঁকাবাঁকা দাগ থাকলে তাকে Deformed (আঁটি কাটা) বার বলে। এই দাগ থাকায় কংক্রিটের সাথে রডের আঁটি (grip) অনেক বেশি হয় — যেমন কাঁচা কলার গায়ে আঙুল দিলে যেভাবে ঘষে ঘষে চলে, রডে দাগ থাকলে কংক্রিট সেভাবেই আঁকড়ে ধরে।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৭. ল্যাপ লেংথ (Lap Length) — রড জোড়া লাগানোর দৈর্ঘ্য</div>
+      <p>দুটি রড পাশাপাশি ওভারল্যাপ করে জোড়া লাগালে সেই ওভারল্যাপের দৈর্ঘ্যই ল্যাপ লেংথ।</p>
+      <table>
+        <tr><th>রডের ব্যাস (mm)</th><th>টেনশন ল্যাপ (Tension)</th><th>কম্প্রেশন ল্যাপ (Compression)</th></tr>
+        <tr><td>10mm</td><td>18"</td><td>12"</td></tr>
+        <tr><td>12mm</td><td>18"</td><td>15"</td></tr>
+        <tr><td>16mm</td><td>24"</td><td>18"</td></tr>
+        <tr><td>20mm</td><td>30"</td><td>25"</td></tr>
+        <tr><td>25mm</td><td>33"</td><td>24"</td></tr>
+        <tr><td>28mm</td><td>44"</td><td>33"</td></tr>
+      </table>
+      <div class="analogy">
+        <div class="label">🔗 বাস্তব উদাহরণ</div>
+        দুটি দড়ি জুড়তে গেলে শুধু শেষ প্রান্ত একটু বাঁধলে চলে না — একটু ভাঁজ করে শক্তভাবে জুড়তে হয়। ল্যাপ লেংথ হলো সেই ভাঁজের পরিমাণ — যত বড় ব্যাস, তত বেশি ভাঁজ দরকার।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৮. হুক (Hook) ও ল্যাপের অবস্থান</div>
+      <ul class="spec-list">
+        <li><span class="key">হুকের ধরন:</span> 90° স্ট্যান্ডার্ড হুক (L-bent) — বিম টপ বারে</li>
+        <li><span class="key">বিম বটম বারের ল্যাপ:</span> মাঝের এক-তৃতীয়াংশ অংশে দেওয়া যাবে না</li>
+        <li><span class="key">বিম টপ বারের ল্যাপ:</span> মাঝের এক-তৃতীয়াংশ অংশেই দিতে হবে</li>
+        <li><span class="key">এক জায়গায় সর্বোচ্চ:</span> মোট বারের ৫০%-এর বেশি ল্যাপ করা যাবে না</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৯. কংক্রিট ক্লিয়ার কভার (Clear Cover)</div>
+      <p>রডের বাইরের দিক থেকে কংক্রিটের বাইরের প্রান্ত পর্যন্ত দূরত্বই <strong>ক্লিয়ার কভার</strong>।</p>
+      <table>
+        <tr><th>অবস্থান</th><th>ক্লিয়ার কভার</th></tr>
+        <tr><td>ফাউন্ডেশন (নিচে)</td><td>3"</td></tr>
+        <tr><td>কলাম (F.G.L-এর উপরে)</td><td>1.5"</td></tr>
+        <tr><td>বিম (টপ ও সাইড)</td><td>1.5"</td></tr>
+        <tr><td>স্ল্যাব ও স্টেয়ার</td><td>0.75"</td></tr>
+        <tr><td>রিটেইনিং ওয়াল/স্টিরাপ</td><td>1.5"</td></tr>
+        <tr><td>পানির ট্যাংক (ওয়াটার ফেস)</td><td>2.5"</td></tr>
+        <tr><td>পানির ট্যাংক (বাইরে)</td><td>2"</td></tr>
+      </table>
+      <div class="analogy">
+        <div class="label">🛡️ কেন কভার দরকার?</div>
+        লোহা মরিচা পড়লে প্রসারিত হয় এবং কংক্রিট ফাটে। কভার হলো লোহার বর্ম (shield) — পানি, অক্সিজেন ও রাসায়নিক থেকে রক্ষা করে। পানির ট্যাংকে বেশি কভার দেওয়া হয় কারণ সেখানে সবচেয়ে বেশি আর্দ্রতার সম্পর্ক।
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">১০. স্পেসার বার ও চেয়ার</div>
+      <ul class="spec-list">
+        <li><span class="key">স্পেসার বার:</span> 25Ø @ 4' C/C — বিমের ২য় স্তর রডকে ধরে রাখতে 25mm ব্যাসের বার</li>
+        <li><span class="key">চেয়ার:</span> প্রয়োজনীয় উচ্চতার কংক্রিট ব্লক বা মেটাল চেয়ার — রডকে সঠিক অবস্থানে ধরে রাখে</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">১১–১৫. অন্যান্য গুরুত্বপূর্ণ নিয়ম</div>
+      <ul class="spec-list">
+        <li><span class="key">ওয়াটার স্টপার:</span> পানির ট্যাংকের কনস্ট্রাকশন জয়েন্টে 8" প্রস্থের PVC ওয়াটার স্টপার</li>
+        <li><span class="key">অ্যাডমিক্সচার:</span> ওয়ার্কেবিলিটি ও পানি-প্রতিরোধের জন্য ব্যবহার করা যাবে</li>
+        <li><span class="key">সাপোর্ট পর্যন্ত রড:</span> সব বিম ও স্ল্যাবের রড ডেভেলপমেন্ট লেংথ পর্যন্ত বাড়াতে হবে</li>
+        <li><span class="key">কর্নার রিইনফোর্সমেন্ট:</span> 2-way স্ল্যাবের কোণে অতিরিক্ত রড দিতে হবে</li>
+        <li><span class="key">ওপেনিং-এর চারপাশে:</span> কমপক্ষে 3টি 20Ø রড দিয়ে ঘিরতে হবে</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-02 ═══════════════ -->
+<div class="sheet-card" id="s02">
+  <div class="sheet-header">
+    <span class="sheet-number">S-02</span>
+    <span class="sheet-title">জেনারেল নোটস — বিম-কলাম জয়েন্ট ডিটেইল (অংশ ২)</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">📌 এই পেজে কী দেখানো হয়েছে?</div>
+      <p>এখানে <strong>বিম-কলাম জয়েন্টের</strong> বিস্তারিত ড্রয়িং দেওয়া আছে — বিশেষত বাইরের (Exterior) বিম-কলাম সংযোগস্থলের ক্রস সেকশন।</p>
+    </div>
+    <div class="section">
+      <div class="section-title">🔗 বিম-কলাম জয়েন্ট কেন গুরুত্বপূর্ণ?</div>
+      <div class="analogy">
+        <div class="label">🤝 বাস্তব উদাহরণ</div>
+        মানুষের কনুই বা হাঁটুর জয়েন্টের মতো ভাবুন। যদি জয়েন্ট দুর্বল হয়, তবে শরীরের পুরো ভার বহন করতে পারবে না। ভূমিকম্পের সময় সবচেয়ে বেশি চাপ পড়ে এই জয়েন্টে — তাই এখানে বিশেষ মনোযোগ দেওয়া হয়েছে।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">বিমের প্রস্থ:</span> 7" (সাধারণত কলামের সমান বা কম)</li>
+        <li><span class="key">কলামের বাইরে বিমের রড:</span> কলামের ভেতর দিয়ে বাঁকিয়ে অ্যাঙ্কর করতে হবে</li>
+        <li><span class="key">কনফাইনমেন্ট হুপ:</span> জয়েন্টের কাছে বিশেষ ঘনত্বে স্টিরাপ দিতে হবে</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">ভূমিকম্পীয় কনফাইনমেন্ট (Seismic Confinement)</div>
+      <p><strong>কলামের কনফাইনমেন্ট জোনে (S-01 তে উল্লিখিত):</strong></p>
+      <ul class="spec-list">
+        <li><span class="key">lo (কনফাইনমেন্ট জোনের দৈর্ঘ্য):</span> কলাম উচ্চতার ১/৬, সর্বোচ্চ ক্রস-সেকশন ডিমেনশন বা 18" — এর মধ্যে যেটি বড়</li>
+        <li><span class="key">So (হুপ স্পেসিং):</span> কলাম ব্যাসের ১/৪, বা 4"+(14-hx)/3, বা 4" — এর মধ্যে যেটি ছোট</li>
+        <li><span class="key">বিমের কনফাইনমেন্ট জোন:</span> সাপোর্ট থেকে 2h দূরত্বে — স্টিরাপ ঘন করতে হবে</li>
+      </ul>
+      <div class="callout warn">
+        <strong>⚠️ ভূমিকম্পীয় গুরুত্ব</strong>
+        বাংলাদেশ ভূমিকম্পের ঝুঁকিপ্রবণ এলাকায়। ভূমিকম্পের সময় বিম-কলাম জয়েন্টে প্রচণ্ড টানা ও ধাক্কার শক্তি আসে। কনফাইনমেন্ট হুপ দেওয়া হয় যেন কংক্রিট চূর্ণ হলেও লোহার খাঁচার ভেতর আটকে থাকে এবং ভবন হঠাৎ ধসে না পড়ে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-03 COLUMN LAYOUT ═══════════════ -->
+<div class="sheet-card" id="s03">
+  <div class="sheet-header">
+    <span class="sheet-number">S-03</span>
+    <span class="sheet-title">কলাম লেআউট প্ল্যান</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">📌 কলাম লেআউট কী?</div>
+      <p>উপর থেকে ভবনের মেঝে দেখলে যেখানে যেখানে কলাম (থামা) আছে তাদের অবস্থান ও পরিচয়ের নকশাই হলো কলাম লেআউট প্ল্যান।</p>
+      <div class="analogy">
+        <div class="label">🏗️ বাস্তব উদাহরণ</div>
+        একটি ছাদ ধরার জন্য যেভাবে ঘরের চার কোণে খুঁটি দেওয়া হয়, এই ভবনে ঠিক তেমনি ১৩টি কলাম বিভিন্ন জায়গায় রাখা হয়েছে। কলামের অবস্থান দেখে বোঝা যায় বিম কোন দিকে যাবে এবং স্ল্যাব কতটুকু জায়গা পাবে।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">কলামের ধরন ও মাপ</div>
+      <table>
+        <tr><th>কলাম মার্ক</th><th>সাইজ (inch)</th><th>অবস্থান</th></tr>
+        <tr><td>C1</td><td>12" × 15"</td><td>কোণের ছোট কলাম</td></tr>
+        <tr><td>C2</td><td>12" × 18"</td><td>পাশের কলাম</td></tr>
+        <tr><td>C3</td><td>12" × 20"</td><td>মাঝারি লোড-বহনকারী</td></tr>
+        <tr><td>C4</td><td>15" × 20"</td><td>বড় স্প্যানের কলাম</td></tr>
+        <tr><td>C5</td><td>10" × 25"</td><td>সরু কিন্তু লম্বা (সম্ভবত লিফট কোরের কাছে)</td></tr>
+      </table>
+      <div class="callout info">
+        <strong>📐 কলামের মাপ কীভাবে ঠিক হয়?</strong>
+        কলামের উপর যত বেশি লোড, তত বড় মাপ। যে কলামে বেশি বিম এসে মেলে বা যে কলাম বেশি তলার ভার বহন করে, তার সাইজ বড় হয়।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">কলামের গ্রিড (দূরত্ব)</div>
+      <p>প্ল্যান থেকে দেখা যায় কলামগুলো নিম্নলিখিত দূরত্বে আছে:</p>
+      <ul class="spec-list">
+        <li><span class="key">প্রধান অক্ষে (X-দিক):</span> 4'-6", 5'-8", 6'-4", 18'-10", 3'-5", 3'-5", 13'-9", 6'-4", 8'-2", 14'-11", 4'-1"</li>
+        <li><span class="key">গভীরতায় (Y-দিক):</span> 2'-10", 5'-8", 6'-4" ইত্যাদি</li>
+        <li><span class="key">মোট প্ল্যান এলাকা (আনুমানিক):</span> 38'-9" × 50'-8"</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-04 COLUMN BAR SCHEDULE ═══════════════ -->
+<div class="sheet-card" id="s04">
+  <div class="sheet-header">
+    <span class="sheet-number">S-04</span>
+    <span class="sheet-title">কলাম বার শিডিউল + RCC ফ্লোর ডিটেইল (গ্রাউন্ড ফ্লোর)</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">কলাম বার শিডিউল কী?</div>
+      <p>প্রতিটি কলামে কত মোটা, কতটি, কোন ধরনের রড দিতে হবে এবং স্টিরাপের স্পেসিং কত হবে — তার সম্পূর্ণ তালিকা।</p>
+    </div>
+    <div class="section">
+      <div class="section-title">কলাম রড বিবরণ — গ্রাউন্ড থেকে ৩য় তলা পর্যন্ত</div>
+      <table>
+        <tr><th>কলাম</th><th>সাইজ</th><th>মূল রড (ভার্টিকাল)</th><th>স্টিরাপ</th></tr>
+        <tr><td>C1</td><td>15"×18"</td><td>4-Ø20mm (কোণে)</td><td>10Ø @ 5"C/C</td></tr>
+        <tr><td>C2</td><td>12"×18"</td><td>6-Ø16mm (স্ট্যান্ডার্ড) বা 10-Ø16mm (ভারী)</td><td>10Ø @ 5"-6"-5" C/C</td></tr>
+        <tr><td>C3</td><td>12"×20"</td><td>6-Ø20mm বা 12-Ø16mm</td><td>10Ø @ 5"-6"-5" C/C</td></tr>
+        <tr><td>C4</td><td>15"×20"</td><td>8-Ø20mm বা 4-Ø20mm+10-Ø16mm</td><td>10Ø @ 5"-6"-5" C/C</td></tr>
+        <tr><td>C5</td><td>10"×25"</td><td>12-Ø16mm</td><td>10Ø @ 5"-6"-5" C/C</td></tr>
+      </table>
+      <div class="callout tip">
+        <strong>📌 "5"-6"-5" C/C" স্টিরাপ স্পেসিং কী?</strong>
+        এটি মানে কলামের জয়েন্ট/ল্যাপ অঞ্চলে (উপর-নিচে) 5" পর পর স্টিরাপ, মাঝের অংশে 6" পর পর। জয়েন্ট অঞ্চলে বেশি চাপ পড়ে তাই সেখানে ঘন স্টিরাপ।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">৪র্থ তলা থেকে উপরে — রড কমে যায়</div>
+      <p>উপরের তলায় লোড কম তাই রডের সংখ্যা ও কলামের সাইজও কমে যায়:</p>
+      <table>
+        <tr><th>কলাম</th><th>সাইজ পরিবর্তন</th></tr>
+        <tr><td>C1</td><td>15"×18" → 15"×21" (উচ্চতা বাড়ে?)</td></tr>
+        <tr><td>C4</td><td>15"×20" → 18"×23" তারপর আবার কমে</td></tr>
+        <tr><td>C5</td><td>10"×25" → 13"×28" (নিচে) বড়</td></tr>
+      </table>
+    </div>
+    <div class="section">
+      <div class="section-title">RCC ফ্লোর ডিটেইল (গ্রাউন্ড ফ্লোর সেকশন)</div>
+      <p>গ্রাউন্ড ফ্লোরের নিচে কীভাবে মাটি ভরাট ও কংক্রিট স্ল্যাব দেওয়া হয়:</p>
+      <ul class="spec-list">
+        <li><span class="key">মাটি ভরাট:</span> কম্প্যাক্ট বালি দিয়ে ভরাট</li>
+        <li><span class="key">পলিথিন শিট:</span> ১ স্তর পলিথিন বিছানো (ভেজা মাটি থেকে আর্দ্রতা আসা বন্ধ করতে)</li>
+        <li><span class="key">স্ল্যাব পুরুত্ব:</span> 4.5"</li>
+        <li><span class="key">রিইনফোর্সমেন্ট:</span> 10mm Ø @ 6" C/C (গ্রাউন্ড ফ্লোর), 10mm @ 7" (অন্যান্য)</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">🏠 বাস্তব ছবি</div>
+        গ্রাউন্ড ফ্লোর যেন একটি স্যান্ডউইচ: নিচে মাটি (ভরাট), মাঝে পলিথিন (আর্দ্রতারোধ), তারপর কংক্রিট স্ল্যাব (ফ্লোর)। পলিথিন শিট দেওয়া হয় যেন মাটির ভেজাভাব উপরে উঠে স্ল্যাবে ফাটল না ধরায়।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-05 PILE LAYOUT ═══════════════ -->
+<div class="sheet-card" id="s05">
+  <div class="sheet-header">
+    <span class="sheet-number">S-05</span>
+    <span class="sheet-title">পাইল লেআউট প্ল্যান</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">পাইল কী এবং কেন দরকার?</div>
+      <div class="analogy">
+        <div class="label">🌳 গাছের শিকড়ের মতো</div>
+        মাটির উপরের অংশ নরম হলে ভবনের ভার ধরে রাখতে পারে না। তখন মাটির অনেক গভীরে শক্ত স্তর পর্যন্ত কংক্রিটের খুঁটি (পাইল) পৌঁছে দেওয়া হয়। এই ভবনে মাটি নরম হওয়ায় ৫৫ ফুট গভীর পাইল দেওয়া হয়েছে।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইলের বিবরণ</div>
+      <ul class="spec-list">
+        <li><span class="key">পাইলের ধরন:</span> Cast-in-Situ (জায়গায় ঢেলে তৈরি) RCC পাইল</li>
+        <li><span class="key">পাইলের ব্যাস:</span> 20" (500mm)</li>
+        <li><span class="key">পাইলের মোট দৈর্ঘ্য:</span> 55 ফুট</li>
+        <li><span class="key">মোট পাইলের সংখ্যা:</span> 31টি</li>
+        <li><span class="key">পাইল গ্রুপ টাইপ:</span> PC2 (2টি পাইল), PC3 (3টি পাইল), PC4 (4টি পাইল)</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইল গ্রুপের বিন্যাস</div>
+      <table>
+        <tr><th>পাইল ক্যাপ</th><th>পাইলের সংখ্যা</th><th>ব্যবহার</th></tr>
+        <tr><td>PC2</td><td>2টি</td><td>সাধারণ কলামের নিচে (9টি স্থানে)</td></tr>
+        <tr><td>PC3</td><td>3টি</td><td>বেশি লোডের কলামে (3টি স্থানে)</td></tr>
+        <tr><td>PC4</td><td>4টি</td><td>সবচেয়ে বেশি লোডের কলামে (1টি স্থানে)</td></tr>
+      </table>
+      <div class="callout info">
+        <strong>💡 কেন আলাদা গ্রুপ?</strong>
+        সব কলামে সমান ভার পড়ে না। যে কলামে বেশি ভার, তার নিচে বেশি পাইল দিতে হয়। তাই PC2, PC3, PC4 — ভারের উপর ভিত্তি করে পাইলের সংখ্যা বাড়ানো হয়েছে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-06 & S-07 PILE CAP LAYOUT ═══════════════ -->
+<div class="sheet-card" id="s06">
+  <div class="sheet-header">
+    <span class="sheet-number">S-06 ও S-07</span>
+    <span class="sheet-title">পাইল ক্যাপ লেআউট প্ল্যান</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">পাইল ক্যাপ কী?</div>
+      <div class="analogy">
+        <div class="label">🍄 মাশরুমের মতো</div>
+        পাইল হলো মাশরুমের ডাঁটা, আর পাইল ক্যাপ হলো ওপরের চাটি (মাথা)। কলাম থেকে আসা লোড সরাসরি পাইলে না গিয়ে প্রথমে পাইল ক্যাপে ছড়িয়ে পড়ে, তারপর সব পাইলে সমানভাবে বিতরণ হয়।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইল ক্যাপের মাপ ও উচ্চতা</div>
+      <table>
+        <tr><th>পাইল ক্যাপ</th><th>প্ল্যান সাইজ</th><th>গভীরতা (T)</th><th>লেভেল</th></tr>
+        <tr><td>PC2 (2 পাইল)</td><td>8' × 4'</td><td>34"</td><td>0 লেভেল থেকে -2'-6"</td></tr>
+        <tr><td>PC3 (3 পাইল)</td><td>8' × 6'-1"</td><td>36"</td><td>0 লেভেল থেকে -2'-6"</td></tr>
+        <tr><td>PC4 (4 পাইল)</td><td>10' × 8'-6"</td><td>36"</td><td>0 লেভেল থেকে -2'-6"</td></tr>
+        <tr><td>লিফট পিটের নিচের PC</td><td>—</td><td>—</td><td>0 লেভেল থেকে -5'-6"</td></tr>
+      </table>
+      <div class="callout tip">
+        <strong>📌 S-07-এ বিশেষ তথ্য</strong>
+        পাইল ক্যাপের টপ লেভেল সাধারণত -2'-6" (অর্থাৎ গ্রাউন্ড লেভেলের 2 ফুট 6 ইঞ্চি নিচে)। লিফট পিটের নিচে -5'-6" — কারণ সেখানে লিফট গর্ত (pit) আরও গভীর।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-08 PILE LONG SECTION ═══════════════ -->
+<div class="sheet-card" id="s08">
+  <div class="sheet-header">
+    <span class="sheet-number">S-08</span>
+    <span class="sheet-title">পাইলের লং সেকশন (55 ফুট পাইলের বিস্তারিত)</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">পাইলের গঠন — উপর থেকে নিচ পর্যন্ত</div>
+      <ul class="step-list">
+        <li><strong>পাইল ক্যাপে প্রবেশ:</strong> পাইলের মাথা (head) পাইল ক্যাপে কমপক্ষে 1 ফুট ঢুকিয়ে রাখতে হবে। অতিরিক্ত কংক্রিট কেটে ফেলতে হয় (hacking)।</li>
+        <li><strong>উপরের অংশ (সর্পিল ঘন):</strong> 10mm Ø spiral @ 3"C/C — এই অংশে বেশি চাপ পড়ে তাই ঘন রড</li>
+        <li><strong>মাঝের অংশ:</strong> 10mm Ø spiral @ 6"C/C — তুলনামূলক কম চাপ</li>
+        <li><strong>জয়েন্ট অংশ (ল্যাপিং):</strong> 10mm Ø spiral @ 4"C/C — এখানে রডের জোড়া থাকে তাই মাঝারি ঘনত্ব</li>
+        <li><strong>নিচের সর্পিল (পয়েন্ট):</strong> Double loop — পাইলের ডগায় মাটিতে ঢোকানোর সময় রক্ষার জন্য</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">💉 ইনজেকশন সিরিঞ্জের মতো</div>
+        পাইল মাটিতে ঢোকানো ঠিক সিরিঞ্জ ঢোকানোর মতো। সিরিঞ্জের ডগা শক্ত থাকতে হয়, তাই পাইলের তলায় Double Loop দেওয়া হয়। উপরের অংশে বেশি চাপ তাই spiral ঘন।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইলের রড বিবরণ</div>
+      <ul class="spec-list">
+        <li><span class="key">মূল (ভার্টিকাল) রড:</span> 8-Ø16mm (8টি 16mm ব্যাসের রড)</li>
+        <li><span class="key">সর্পিল (Spiral) রড:</span> 10mm Ø — উপরে 3" ব্যবধানে, মাঝে 6" ব্যবধানে</li>
+        <li><span class="key">ক্লিয়ার কভার:</span> 3" (পাইলে বেশি কভার — মাটির আর্দ্রতা থেকে রক্ষা)</li>
+        <li><span class="key">পাইলের দৈর্ঘ্যের বিভাজন:</span> L=39'-0" (মূল পিস) + L=14'-6" (ল্যাপিং পিস) = 53'-6" + জয়েন্ট = 55'</li>
+        <li><span class="key">স্টিল গ্রেড:</span> B 500 DWR (72,500 psi) — পাইলে সাধারণ বিমের চেয়ে শক্তিশালী রড</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইল কীভাবে তৈরি হয়</div>
+      <ul class="step-list">
+        <li>মাটি বোরিং করে গর্ত তৈরি করা হয় (Mud circulation বা tremie পদ্ধতিতে)</li>
+        <li>রডের খাঁচা (cage) নামিয়ে দেওয়া হয়</li>
+        <li>Tremie পাইপ দিয়ে নিচ থেকে কংক্রিট ঢালা হয় — পানির মধ্যেও কাজ করে</li>
+        <li>পাশের পাইলের 10 ফুটের মধ্যে নতুন বোরিং করা যাবে না যতক্ষণ কংক্রিট শক্ত না হয়</li>
+        <li>পাইল লোড টেস্ট করা বাধ্যতামূলক</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-09, S-10, S-11 PILE CAP SECTIONS ═══════════════ -->
+<div class="sheet-card" id="s09">
+  <div class="sheet-header">
+    <span class="sheet-number">S-09, S-10, S-11</span>
+    <span class="sheet-title">পাইল ক্যাপ সেকশন — PC2, PC3, PC4</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">PC2 (S-09) — 2 পাইলের ক্যাপ</div>
+      <ul class="spec-list">
+        <li><span class="key">প্ল্যান সাইজ:</span> 8' × 4'</li>
+        <li><span class="key">গভীরতা (T):</span> 34"</li>
+        <li><span class="key">তলার রড (P):</span> 16mm Ø @ 3" C/C</li>
+        <li><span class="key">তলার রড (Q):</span> 16mm Ø @ 4" C/C</li>
+        <li><span class="key">উপরের রড:</span> 12mm Ø @ 5" C/C (উভয় দিকে)</li>
+        <li><span class="key">নিচে লিন (Lean Concrete):</span> 3" পুরু 1:3:6 মিক্স (শুধু সমতল করার জন্য)</li>
+        <li><span class="key">পাইল এম্বেডমেন্ট:</span> পাইলের মাথা ক্যাপে 5" ঢোকানো</li>
+      </ul>
+      <div class="callout tip">
+        <strong>📌 P ও Q রড কী?</strong>
+        দুটি পাইলের মাঝে সংযোগ বরাবর (লম্বা দিকে) P রড — বেশি ঘন কারণ এই দিকে বেশি টান (tension) আসে। Q রড চওড়া দিকে — কম ঘন।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">PC3 (S-10) — 3 পাইলের ত্রিকোণ বিন্যাস</div>
+      <ul class="spec-list">
+        <li><span class="key">প্ল্যান সাইজ:</span> 8' × 6'-1" (আয়তাকার নয়, ত্রিকোণ)</li>
+        <li><span class="key">গভীরতা (T):</span> 36"</li>
+        <li><span class="key">রড:</span> 20mm Ø @ 4" C/C (উভয় দিকে P ও Q)</li>
+        <li><span class="key">উপরের রড:</span> 12mm Ø @ 5" C/C</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">PC4 (S-11) — 4 পাইলের ক্যাপ (সবচেয়ে বড়)</div>
+      <ul class="spec-list">
+        <li><span class="key">প্ল্যান সাইজ:</span> 10' × 8'-6"</li>
+        <li><span class="key">গভীরতা (T):</span> 36"</li>
+        <li><span class="key">রড:</span> 20mm Ø @ 4.5" C/C (P ও Q উভয় দিকে)</li>
+        <li><span class="key">উপরের রড:</span> 12mm Ø @ 5" C/C</li>
+      </ul>
+    </div>
+    <div class="analogy">
+      <div class="label">🍽️ ট্রে-এর উদাহরণ</div>
+      পাইল ক্যাপ যেন একটি শক্তিশালী ট্রে। নিচে পাইলের খুঁটিগুলো, আর উপরে কলাম দাঁড়িয়ে। ট্রের মাঝের অংশে সবচেয়ে বেশি টান পড়ে (বাঁকে), তাই তলায় ঘন রড দেওয়া হয়।
+    </div>
+    <div class="callout warn">
+      <strong>⚠️ রোড লেভেল ও পার্কিং লেভেল</strong>
+      S-09/10/11 সেকশনে দেখা যায় রাস্তার লেভেল (Road Level) এবং পার্কিং লেভেলের মধ্যে 2'-0" পার্থক্য রয়েছে — অর্থাৎ পার্কিং রোডের চেয়ে 2 ফুট নিচে।
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-12 GRADE BEAM DETAILS ═══════════════ -->
+<div class="sheet-card" id="s12">
+  <div class="sheet-header">
+    <span class="sheet-number">S-12</span>
+    <span class="sheet-title">গ্রেড বিম ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">গ্রেড বিম কী?</div>
+      <div class="analogy">
+        <div class="label">🔗 বেল্টের মতো</div>
+        গ্রেড বিম হলো মাটির কাছাকাছি বা গ্রাউন্ড লেভেলে অবস্থিত বিম যা একটি পাইল ক্যাপকে অন্য পাইল ক্যাপের সাথে বেঁধে রাখে — যেমন ট্রাউজার ধরে রাখতে বেল্ট ব্যবহার হয়। ভূমিকম্পের সময় পাইল ক্যাপগুলো যেন আলাদা হয়ে না যায় তার জন্য গ্রেড বিম দরকার।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">গ্রেড বিমের সাইজ:</span> 12" × 17" (সব GB1, GB2, GB3, GB4)</li>
+        <li><span class="key">অবস্থান:</span> কম্প্যাক্টেড মাটির উপর, EGL (Existing Ground Level) এবং পার্কিং লেভেলের মাঝে</li>
+        <li><span class="key">বটম লেভেল থেকে সাইজ:</span> সেকশনে দেখা যায় 5'-6" নিচে পর্যন্ত যায় (লিফট কোরের কাছে)</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">গ্রেড বিমের লেআউট (S-17 এর সাথে সংযুক্ত)</div>
+      <p>S-12-এ মূলত গ্রেড বিমের সেকশন ভিউ দেখানো হয়েছে — বিশেষত লিফট কোর এলাকায় বিম কত গভীরে আছে।</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-13 PILE CAP SCHEDULE ═══════════════ -->
+<div class="sheet-card" id="s13">
+  <div class="sheet-header">
+    <span class="sheet-number">S-13</span>
+    <span class="sheet-title">পাইল ক্যাপ শিডিউল</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">পাইল ক্যাপ শিডিউল — সংক্ষিপ্ত তালিকা</div>
+      <table>
+        <tr><th>PC টাইপ</th><th>প্ল্যান সাইজ</th><th>গভীরতা T</th><th>পাইলের সংখ্যা</th><th>তলার রড (P)</th><th>তলার রড (Q)</th><th>উপরের রড</th></tr>
+        <tr><td>PC2</td><td>8'×4'</td><td>34"</td><td>9 ক্যাপ × 2 = 18 পাইল</td><td>16Ø @ 3"C/C</td><td>16Ø @ 4"C/C</td><td>12Ø @ 5"C/C Bothway</td></tr>
+        <tr><td>PC3</td><td>8'×6'-1"</td><td>36"</td><td>3 ক্যাপ × 3 = 9 পাইল</td><td>20Ø @ 4"C/C</td><td>20Ø @ 4"C/C</td><td>12Ø @ 5"C/C Bothway</td></tr>
+        <tr><td>PC4</td><td>10'×8'-6"</td><td>36"</td><td>1 ক্যাপ × 4 = 4 পাইল</td><td>20Ø @ 4.5"C/C</td><td>20Ø @ 4.5"C/C</td><td>12Ø @ 5"C/C Bothway</td></tr>
+      </table>
+      <div class="callout info">
+        <strong>মোট পাইল গণনা: 18 + 9 + 4 = 31টি ✓</strong>
+        (S-05-এ উল্লিখিত 31টি পাইলের সাথে মিলে যায়)
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইল ক্যাপের জন্য বিশেষ নোট</div>
+      <ul class="spec-list">
+        <li><span class="key">কংক্রিট শক্তি:</span> 3500 psi (min.) — বিমের চেয়ে বেশি</li>
+        <li><span class="key">মোটা রডের fy:</span> 72,500 psi (25mm, 20mm, 16mm)</li>
+        <li><span class="key">টাই/স্টিরাপের fy:</span> 60 ksi</li>
+        <li><span class="key">এগ্রিগেট:</span> 3/4" ডাউন গ্রেড ক্রাশড স্টোন + 100% সিলেট বালি</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-14 SEPTIC/UGWR PLAN ═══════════════ -->
+<div class="sheet-card" id="s14">
+  <div class="sheet-header">
+    <span class="sheet-number">S-14</span>
+    <span class="sheet-title">সেপটিক ট্যাংক ও আন্ডারগ্রাউন্ড ওয়াটার রিজার্ভার (UGWR) প্ল্যান</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">আন্ডারগ্রাউন্ড ওয়াটার রিজার্ভার (UGWR) কী?</div>
+      <div class="analogy">
+        <div class="label">💧 বিশাল আন্ডারগ্রাউন্ড বোতল</div>
+        মাটির নিচে তৈরি পানির ট্যাংক — লাইনের পানি এখানে জমা হয় এবং পরে পাম্প করে ছাদের ট্যাংকে পাঠানো হয়। বৃষ্টির দিনে বা লাইনের চাপ কম থাকলে এই মজুদ পানি ব্যবহার হয়।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">UGWR-এর সাইজ:</span> 5" + 7" + 3' + 12' + 2'-10" + 7" + 5" = মোট 17'-9" লম্বা</li>
+        <li><span class="key">ম্যানহোল:</span> 24" ব্যাস — পরিষ্কার ও রক্ষণাবেক্ষণের জন্য</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">সেপটিক ট্যাংক কী?</div>
+      <div class="analogy">
+        <div class="label">🚽 মাটির নিচের পয়ঃনিষ্কাশন ব্যবস্থা</div>
+        টয়লেটের বর্জ্য সরাসরি ড্রেনে যায় না — প্রথমে সেপটিক ট্যাংকে আসে। এখানে বর্জ্য পচে (decompose) যায়, কঠিন অংশ তলায় জমে (sludge) এবং তরল অংশ সোক ওয়েলে যায়।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">সেপটিক ট্যাংকের সাইজ:</span> দুটি চেম্বার, প্রতিটি 8'-2" প্রস্থ</li>
+        <li><span class="key">সোক ওয়েল:</span> ৫ ফুট ব্যাসের গোলাকার গর্ত — তরল বর্জ্য ধীরে মাটিতে শোষিত হয়</li>
+        <li><span class="key">ম্যানহোল:</span> 20" ব্যাস — পরিষ্কারের জন্য</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-15 UGWR DETAIL ═══════════════ -->
+<div class="sheet-card" id="s15">
+  <div class="sheet-header">
+    <span class="sheet-number">S-15</span>
+    <span class="sheet-title">আন্ডারগ্রাউন্ড ওয়াটার রিজার্ভার — রিইনফোর্সমেন্ট শিডিউল</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">UGWR-এর গঠন ও রড বিবরণ</div>
+      <p>UGWR হলো ভূগর্ভস্থ পানির ট্যাংক। এর দেওয়াল, মেঝে ও ছাদে বিশেষ ওয়াটারপ্রুফ কংক্রিট ব্যবহার করতে হয়।</p>
+      <table>
+        <tr><th>রড মার্ক</th><th>ব্যাস ও স্পেসিং</th><th>অবস্থান</th></tr>
+        <tr><td>R1</td><td>Ø12mm @ 6" C/C</td><td>Top ও Bottom (উভয় দিক)</td></tr>
+        <tr><td>R2</td><td>Ø12mm @ 6" C/C</td><td>Top ও Bottom</td></tr>
+        <tr><td>R3</td><td>Ø12mm @ 6" C/C</td><td>দেওয়ালের রড</td></tr>
+        <tr><td>R4</td><td>Ø10mm @ 8" C/C</td><td>সংযোগ রড</td></tr>
+        <tr><td>R5</td><td>Ø12mm @ 6" C/C</td><td>Top ও Bottom</td></tr>
+        <tr><td>R6</td><td>Ø10mm @ 6" C/C</td><td>Top ও Bottom</td></tr>
+      </table>
+    </div>
+    <div class="section">
+      <div class="section-title">UGWR-এর বিশেষ নিয়ম</div>
+      <ul class="spec-list">
+        <li><span class="key">কংক্রিট শক্তি:</span> f'c = 3000 psi (ওয়াটারপ্রুফ)</li>
+        <li><span class="key">ক্লিয়ার কভার (ভেতরে):</span> 2" | বাইরে: 2"</li>
+        <li><span class="key">ওয়াটারপ্রুফিং অ্যাডমিক্সার:</span> BASF Masterpel 777 বা FOSROC Conplast WL — প্রতি ৫০ কেজি সিমেন্টে সর্বোচ্চ ২০০ml</li>
+        <li><span class="key">বন্ডিং এজেন্ট:</span> পুরনো ও নতুন কংক্রিটের জয়েন্টে BASF MASTER EMACO SBR2 / FOSROC NITOBOND SBR</li>
+        <li><span class="key">বালি:</span> 100% সিলেট বালি, FM > 2.5 ব্যবহার করতে হবে</li>
+      </ul>
+      <div class="callout warn">
+        <strong>⚠️ কেন ওয়াটারপ্রুফিং দরকার?</strong>
+        সাধারণ কংক্রিটে সূক্ষ্ম ছিদ্র থাকে যেখান দিয়ে পানি চুইয়ে পড়ে। ওয়াটারপ্রুফিং অ্যাডমিক্সার এই ছিদ্র বন্ধ করে দেয়। না দিলে পানির ট্যাংকে পানি জমিয়ে রাখা সম্ভব হবে না।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-16 SEPTIC TANK ═══════════════ -->
+<div class="sheet-card" id="s16">
+  <div class="sheet-header">
+    <span class="sheet-number">S-16</span>
+    <span class="sheet-title">সেপটিক ট্যাংক ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">সেপটিক ট্যাংকের গঠন</div>
+      <ul class="spec-list">
+        <li><span class="key">গভীরতা:</span> 7'-0" (মোট) — নিচে 6" সাদ ডেপ্থ, উপরে 6" ফ্রিবোর্ড</li>
+        <li><span class="key">দেওয়ালের পুরুত্ব:</span> 9" থেকে 10"</li>
+        <li><span class="key">ছাদের স্ল্যাব:</span> 5" পুরু RCC</li>
+        <li><span class="key">দেওয়ালের রড:</span> 10mm Ø @ 5" C/C ও 6" C/C — ক্রস দিকে</li>
+        <li><span class="key">সোক ওয়েল:</span> ৫ ফুট ব্যাসের গর্ত, গভীরতা মাটির কোর্স স্যান্ড স্তর পর্যন্ত Variable</li>
+      </ul>
+      <div class="analogy">
+        <div class="label">🏊 সুইমিং পুলের ধারণা</div>
+        সেপটিক ট্যাংক যেন একটি ছোট আন্ডারগ্রাউন্ড পুল — কিন্তু এখানে পরিষ্কার পানির বদলে বর্জ্য জমে। দেওয়ালে রড দেওয়া হয় কারণ পানি/বর্জ্যের চাপে দেওয়াল বাইরের দিকে ঠেলে যাওয়ার চেষ্টা করে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-17 GRADE BEAM LAYOUT ═══════════════ -->
+<div class="sheet-card" id="s17">
+  <div class="sheet-header">
+    <span class="sheet-number">S-17</span>
+    <span class="sheet-title">গ্রেড বিম লেআউট প্ল্যান</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">গ্রেড বিম লেআউট বিবরণ</div>
+      <p>গ্রেড বিম বিভিন্ন ধরনের (GB1, GB2, GB3, GB4) — লোড ও অবস্থান ভেদে বিভিন্ন রড কনফিগারেশন।</p>
+      <table>
+        <tr><th>বিম টাইপ</th><th>সাইজ</th><th>রড বিবরণ</th><th>অবস্থান</th></tr>
+        <tr><td>GB1</td><td>12"×17"</td><td>3-16Ø উপর ও নিচে + 2-16Ø এক্সট্রা টপ</td><td>সরল বিম (একটি স্প্যান)</td></tr>
+        <tr><td>GB2</td><td>12"×17"</td><td>GB1 + 2-16Ø এক্সট্রা টপ ও বটম</td><td>মাঝে একটি সাপোর্ট</td></tr>
+        <tr><td>GB3</td><td>12"×17"</td><td>GB2 + 2-16Ø এক্সট্রা বটম</td><td>দুটি স্প্যান</td></tr>
+        <tr><td>GB4</td><td>12"×17"</td><td>GB3 + 3-16Ø এক্সট্রা টপ ও বটম</td><td>সবচেয়ে বেশি লোড</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-18 GRADE BEAM REINF ═══════════════ -->
+<div class="sheet-card" id="s18">
+  <div class="sheet-header">
+    <span class="sheet-number">S-18</span>
+    <span class="sheet-title">গ্রেড বিম রিইনফোর্সমেন্ট ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">বিমের লং সেকশন — কোথায় বেশি রড?</div>
+      <div class="analogy">
+        <div class="label">🌉 সেতুর মতো ভাবুন</div>
+        একটি বিম যেন একটি ছোট সেতু — দুই পাশে সাপোর্ট (কলাম বা পাইল ক্যাপ), মাঝে ফাঁকা। মাঝের অংশে বিম বাঁকে — তলায় টান (tension) পড়ে। সাপোর্টের কাছে উপরে টান পড়ে। তাই:
+        <br>— <strong>মাঝে বেশি নিচের রড (bottom bar)</strong>
+        <br>— <strong>সাপোর্টের কাছে বেশি উপরের রড (top bar)</strong>
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">স্টিরাপ স্পেসিং:</span> 10mm Ø @ 5"~7"~5" C/C — সাপোর্টের কাছে 5", মাঝে 7"</li>
+        <li><span class="key">ক্লিয়ার কভার:</span> 2" (উপর, নিচ, পাশ)</li>
+        <li><span class="key">এক্সট্রা টপ বার স্থান (L/4 বা L/3):</span> মানে সাপোর্ট থেকে বিমের দৈর্ঘ্যের ১/৪ বা ১/৩ পর্যন্ত এক্সট্রা রড থাকে</li>
+        <li><span class="key">এক্সট্রা বটম বার স্থান (L/5 বা L/6):</span> মাঝ থেকে সাপোর্টের দিকে মোট দৈর্ঘ্যের ১/৫ বা ১/৬ পর্যন্ত</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-19 GROUND FLOOR SLAB ═══════════════ -->
+<div class="sheet-card" id="s19">
+  <div class="sheet-header">
+    <span class="sheet-number">S-19</span>
+    <span class="sheet-title">গ্রাউন্ড ফ্লোর RCC স্ল্যাব ডিটেইল</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">গ্রাউন্ড ফ্লোর স্ল্যাব কী?</div>
+      <p>গ্রাউন্ড ফ্লোরের মেঝে তৈরি হয় মাটির উপর সরাসরি কংক্রিট ঢেলে — এটি বিমের উপর নয়, মাটির উপর রেস্ট করে।</p>
+      <ul class="spec-list">
+        <li><span class="key">স্ল্যাব পুরুত্ব:</span> 4.5"</li>
+        <li><span class="key">রিইনফোর্সমেন্ট:</span> 10mm Ø @ 6" C/C (এক স্তর)</li>
+        <li><span class="key">মাটি ভরাট:</span> কম্প্যাক্ট বালি ভরাট</li>
+        <li><span class="key">পলিথিন শিট:</span> এক স্তর — ভেজা মাটির আর্দ্রতা ঠেকাতে</li>
+      </ul>
+      <div class="callout info">
+        <strong>📌 গ্রাউন্ড স্ল্যাব বনাম ফ্লোর স্ল্যাব</strong>
+        গ্রাউন্ড স্ল্যাব মাটির উপর বিছানো — কম রড দরকার কারণ মাটি সাপোর্ট দেয়। অন্য ফ্লোরের স্ল্যাব বিমের উপর ঝুলানো — বেশি রড দরকার।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-20, S-21, S-22 STAIR DETAILS ═══════════════ -->
+<div class="sheet-card" id="s20">
+  <div class="sheet-header">
+    <span class="sheet-number">S-20, S-21, S-22</span>
+    <span class="sheet-title">সিঁড়ির (Staircase) ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">সিঁড়ির কাঠামো বোঝা</div>
+      <div class="analogy">
+        <div class="label">🪜 সিঁড়ির মূল অংশগুলো</div>
+        সিঁড়ি যেন একটি কাত করা স্ল্যাব। এর মূল অংশ:
+        <br>— <strong>Flight:</strong> ধাপের (step) সারি — কাত হয়ে উঠে যায়
+        <br>— <strong>Landing:</strong> দুটি ফ্লাইটের মাঝে সমতল অংশ (বিশ্রামের জায়গা)
+        <br>— <strong>Landing Beam (LB):</strong> ল্যান্ডিংকে ধরে রাখার বিম
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">গ্রাউন্ড ফ্লোর সিঁড়ি (S-20)</div>
+      <ul class="spec-list">
+        <li><span class="key">সিঁড়ির প্ল্যান সাইজ:</span> 12'-8" × 7'-4"</li>
+        <li><span class="key">স্ল্যাব পুরুত্ব:</span> 6"</li>
+        <li><span class="key">ট্রেড (পাতানো অংশ):</span> 10"</li>
+        <li><span class="key">রাইজার (উচ্চতা):</span> 5.5"</li>
+        <li><span class="key">ফ্লাইটের দৈর্ঘ্য (L.B):</span> 3'-10"</li>
+        <li><span class="key">মূল রড:</span> 12mm Ø @ 4" C/C (কাত বরাবর)</li>
+        <li><span class="key">বাইন্ডার রড:</span> 10mm Ø @ 7" C/C (আড়াআড়ি)</li>
+        <li><span class="key">Extra Top রড:</span> 12mm Ø @ 4" C/C (সাপোর্টের কাছে)</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">১ম–৬ষ্ঠ ফ্লোর সিঁড়ি (S-21)</div>
+      <p>গ্রাউন্ড ফ্লোরের মতোই, তবে রাইজার উচ্চতা 5" (0.5" কম — স্বাভাবিক উচ্চতায় পৌঁছানোর পর কমানো হয়)।</p>
+    </div>
+    <div class="section">
+      <div class="section-title">৫ম–৬ষ্ঠ ফ্লোর ডুপ্লেক্স সিঁড়ি (S-22)</div>
+      <p>৫ম ও ৬ষ্ঠ ফ্লোর একই ইউনিটের (ডুপ্লেক্স) ভেতরে সংযুক্ত। এখানে <strong>তিনটি ফ্লাইট</strong> রয়েছে (1st, 2nd, 3rd Flight) — অর্থাৎ মাঝে দুটি ল্যান্ডিং।</p>
+      <p>এই পেজে <strong>LB-02</strong> (Landing Beam 02) এর সেকশনও দেখানো হয়েছে:</p>
+      <ul class="spec-list">
+        <li><span class="key">LB-02 সাইজ:</span> 6" × 10"</li>
+        <li><span class="key">রড:</span> 3-16mm Ø (উপর ও নিচে)</li>
+        <li><span class="key">স্টিরাপ:</span> 10mm Ø @ 4" C/C</li>
+      </ul>
+    </div>
+    <div class="callout tip">
+      <strong>🏋️ সিঁড়িতে কী ধরনের চাপ পড়ে?</strong>
+      সিঁড়ির ফ্লাইট একটি কাত স্ল্যাবের মতো — মানুষের ওজন এবং নিজের ওজন বহন করে। যেহেতু কাত আছে, তাই বাঁকার চাপ বেশি — তলার দিকে টান রড বেশি জরুরি। ল্যান্ডিং বিম (LB) ফ্লাইটের শেষ প্রান্তকে ধরে রাখে।
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-23 to S-25 GROUND FLOOR BEAM/SLAB ═══════════════ -->
+<div class="sheet-card" id="s23">
+  <div class="sheet-header">
+    <span class="sheet-number">S-23, S-24, S-25</span>
+    <span class="sheet-title">গ্রাউন্ড ফ্লোর বিম লেআউট, রিইনফোর্সমেন্ট ও স্ল্যাব</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">বিম লেআউট (S-23)</div>
+      <p>গ্রাউন্ড ফ্লোরের বিম গ্রিড — কলাম থেকে কলামে বিম কোন দিকে যায় তার পরিকল্পনা।</p>
+      <table>
+        <tr><th>বিম টাইপ</th><th>সাইজ</th><th>রড কনফিগারেশন</th></tr>
+        <tr><td>FB1 (Floor Beam 1)</td><td>10"×18"</td><td>3-16Ø টপ ও বটম + 2-16Ø এক্সট্রা টপ</td></tr>
+        <tr><td>FB2</td><td>10"×18"</td><td>FB1 + 2-16Ø এক্সট্রা বটম ও টপ</td></tr>
+        <tr><td>FB3</td><td>10"×18"</td><td>FB2 + 3-16Ø এক্সট্রা টপ ও 2-16Ø এক্সট্রা বটম</td></tr>
+        <tr><td>FB4</td><td>10"×18"</td><td>সবচেয়ে বেশি রড — 3-16Ø এক্সট্রা টপ ও বটম</td></tr>
+        <tr><td>LB (Landing Beam)</td><td>10"×15"</td><td>3-16Ø টপ ও বটম</td></tr>
+        <tr><td>CB (Concealed Beam)</td><td>10"×6"</td><td>3-16Ø টপ ও বটম — দেওয়ালের মধ্যে লুকানো বিম</td></tr>
+      </table>
+      <div class="callout info">
+        <strong>📌 Concealed Beam (CB) কী?</strong>
+        দেওয়ালের মধ্যে লুকানো (concealed) ছোট বিম — উচ্চতা মাত্র 6"। মাঝে মাঝে স্ল্যাবের দিকনির্দেশ পরিবর্তন বা সুনির্দিষ্ট লোড ট্রান্সফারের জন্য ব্যবহৃত হয়।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">বিম রিইনফোর্সমেন্ট ডিটেইল (S-24)</div>
+      <p>প্রতিটি বিমের ক্রস-সেকশন এবং লং-সেকশন দেখানো হয়েছে। মূল নিয়ম:</p>
+      <ul class="spec-list">
+        <li><span class="key">স্টিরাপ:</span> 10mm Ø @ 5"~7"~5" C/C (ঘন-পাতলা-ঘন)</li>
+        <li><span class="key">ক্লিয়ার কভার:</span> 1.5" (বিমে)</li>
+        <li><span class="key">এক্সট্রা টপ কোথায়:</span> সাপোর্ট থেকে L/4 বা L/3 পর্যন্ত</li>
+        <li><span class="key">এক্সট্রা বটম কোথায়:</span> মাঝের L/5 বা L/6 অংশে</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">গ্রাউন্ড ফ্লোর স্ল্যাব (S-25)</div>
+      <ul class="spec-list">
+        <li><span class="key">সাধারণ স্ল্যাব পুরুত্ব:</span> 5"</li>
+        <li><span class="key">বিশেষ স্ল্যাব (ব্যালকনি বা ক্যান্টিলিভার):</span> 6"</li>
+        <li><span class="key">রিইনফোর্সমেন্ট:</span> 10mm Ø @ 5.5" C/C (Alternate check — alt.ckd)</li>
+        <li><span class="key">এক্সট্রা টপ রড:</span> 2-10Ø এক্সট্রা — সাপোর্টের কাছে L/4 ও L/3 অঞ্চলে</li>
+      </ul>
+      <div class="callout tip">
+        <strong>📌 "alt.ckd" (Alternate Check) কী?</strong>
+        স্ল্যাবে দুটি স্তরে রড দেওয়া হয় — একটি X দিকে, আরেকটি Y দিকে। "alt.ckd" মানে একটি স্তরে X দিকে রড, পরের স্তরে Y দিকে রড — ক্রস-চেক করা মেঝে তৈরি হয়।
+      </div>
+      <div class="analogy">
+        <div class="label">🧶 বোনার কাপড়ের মতো</div>
+        স্ল্যাবের রড ঠিক বোনা কাপড়ের মতো — আড়াআড়ি ও লম্বালম্বি দুই দিকে রড থাকে। তাই যেদিক থেকেই লোড আসুক, স্ল্যাব একসাথে কাজ করে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-26 to S-43 FLOOR BEAMS/SLABS ═══════════════ -->
+<div class="sheet-card" id="s26">
+  <div class="sheet-header">
+    <span class="sheet-number">S-26 থেকে S-43</span>
+    <span class="sheet-title">১ম–৬ষ্ঠ ফ্লোর বিম ও স্ল্যাব (পুনরাবৃত্তিমূলক প্যাটার্ন)</span>
+  </div>
+  <div class="sheet-body">
+    <div class="callout info">
+      <strong>💡 গুরুত্বপূর্ণ লক্ষ্য</strong>
+      ১ম থেকে ৬ষ্ঠ ফ্লোর পর্যন্ত বিম ও স্ল্যাবের মূল নকশা প্রায় একই। পার্থক্য শুধু কিছু বিশেষ জায়গায়।
+    </div>
+
+    <div class="section">
+      <div class="section-title">১ম ফ্লোর (S-26, S-27, S-28)</div>
+      <p>বিম লেআউট ও রিইনফোর্সমেন্ট গ্রাউন্ড ফ্লোরের মতো। স্ল্যাবের পুরুত্ব 5" (সাধারণ) এবং 6" (বিশেষ অংশ)।</p>
+      <p><strong>গুরুত্বপূর্ণ পার্থক্য:</strong> গ্রাউন্ড ফ্লোরে পশ্চিমের অংশে ২২'-৩" × ৪৪' জায়গা ছিল, ১ম ফ্লোরে ৩১'-৮" × ৪৪' — অর্থাৎ লেআউট সামান্য ভিন্ন।</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">২য় ও ৩য় ফ্লোর (S-29–S-34)</div>
+      <p>সম্পূর্ণ একই বিম লেআউট (FB1-FB4, LB, CB) এবং স্ল্যাব পুরুত্ব 5" ও 6"। রিইনফোর্সমেন্টও একই।</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৪র্থ ফ্লোর (S-35, S-36, S-37) — বিশেষ পার্থক্য</div>
+      <p>৪র্থ ফ্লোরে একটি নতুন বিম যোগ হয়েছে: <strong>CB-01</strong></p>
+      <ul class="spec-list">
+        <li><span class="key">CB-01 সাইজ:</span> 10"×6" — ক্যান্টিলিভার বা বিশেষ লোড ট্রান্সফারের জন্য</li>
+        <li><span class="key">অবস্থান:</span> 9'-6" + 10" + 7'-8" — মাঝের একটি জায়গায়</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৫ম ফ্লোর (S-38, S-39, S-40) — ডুপ্লেক্স শুরু</div>
+      <p>৫ম ও ৬ষ্ঠ ফ্লোর মিলে একটি ডুপ্লেক্স ইউনিট। তাই ৫ম ফ্লোরে কিছু বিশেষ পরিবর্তন:</p>
+      <ul class="spec-list">
+        <li><span class="key">LB-02 যোগ:</span> ডুপ্লেক্স সিঁড়ির জন্য ল্যান্ডিং বিম</li>
+        <li><span class="key">স্ল্যাব লেআউট পরিবর্তন:</span> ডুপ্লেক্স এলাকায় কিছু অংশ খোলা (void)</li>
+        <li><span class="key">ডাইনিং:</span> 16'-2" × 14'-4" — ডুপ্লেক্সের বড় জায়গা এখানে</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">৬ষ্ঠ ফ্লোর (S-41, S-42, S-43)</div>
+      <p>৬ষ্ঠ ফ্লোরে ডুপ্লেক্সের উপরের অংশ — সিঁড়ি উঠে আসে এখানে।</p>
+      <ul class="spec-list">
+        <li><span class="key">স্ল্যাব পুরুত্ব:</span> সাধারণত 5", বিশেষ অংশে 6"</li>
+        <li><span class="key">রিইনফোর্সমেন্ট:</span> 10mm Ø @ 5.5" C/C (একই নিয়ম)</li>
+      </ul>
+    </div>
+
+    <div class="analogy">
+      <div class="label">🏗️ তলার পার্থক্য কেন কমে?</div>
+      নিচের তলায় বেশি লোড (উপরের সব তলার ভার বহন করতে হয়)। উপরে যতই যাওয়া যায়, লোড কমে। তাই উপরের তলায় কলামের সাইজ ও রড কমে যায়, কিন্তু বিম-স্ল্যাব একই কারণ প্রতি তলায় একই লোড থাকে।
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-44 to S-46 LIFT MACHINE ROOM ═══════════════ -->
+<div class="sheet-card" id="s44">
+  <div class="sheet-header">
+    <span class="sheet-number">S-44, S-45, S-46</span>
+    <span class="sheet-title">লিফট মেশিন রুম — বটম বিম ও স্ল্যাব</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">লিফট মেশিন রুম কী?</div>
+      <div class="analogy">
+        <div class="label">🛗 লিফটের ইঞ্জিন ঘর</div>
+        লিফট চলানোর মেশিন (motor, controller) রাখার জন্য ছাদের উপর একটি ছোট ঘর তৈরি হয়। এই ঘরের মেঝে ও ছাদ বিশেষভাবে ডিজাইন করতে হয় কারণ মেশিনের ওজন ও কম্পন (vibration) থাকে।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">বিম টাইপ:</span> শুধু FB1 (10"×18") — সরল বিম</li>
+        <li><span class="key">স্ল্যাব পুরুত্ব:</span> 8" (অন্য স্ল্যাবের চেয়ে বেশি — মেশিনের ভার বহনের জন্য)</li>
+        <li><span class="key">স্ল্যাব রড:</span> 12mm Ø @ 4" C/C — টপ ও বটম উভয় দিকে</li>
+        <li><span class="key">লিফট শাফটের মাপ:</span> 7'-2" × 13'-11" (দুটি লিফট)</li>
+      </ul>
+      <div class="callout warn">
+        <strong>⚠️ কেন 8" স্ল্যাব?</strong>
+        মেশিনের ওজন এবং কম্পনের কারণে এই স্ল্যাবে বেশি চাপ পড়ে। সাথে স্ট্যাটিক লোডের সাথে ডায়নামিক লোড যোগ হয়। তাই সাধারণ 5" স্ল্যাবের বদলে 8" দেওয়া হয়েছে।
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-47 to S-49 ROOF TOP ═══════════════ -->
+<div class="sheet-card" id="s47">
+  <div class="sheet-header">
+    <span class="sheet-number">S-47, S-48, S-49</span>
+    <span class="sheet-title">রুফ টপ বিম, রিইনফোর্সমেন্ট ও স্ল্যাব</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">রুফ টপ — ছাদের বিশেষত্ব</div>
+      <p>৬ষ্ঠ ফ্লোরের উপরে ছাদ। ছাদে কম লোড (শুধু নিজের ওজন + বৃষ্টির পানি + সামান্য live load) তাই বিম-স্ল্যাব হালকা।</p>
+      <table>
+        <tr><th>উপাদান</th><th>বিবরণ</th></tr>
+        <tr><td>FB1 বিম</td><td>10"×15" (গ্রাউন্ড ফ্লোরের 18" এর বদলে 15")</td></tr>
+        <tr><td>FB2 বিম</td><td>10"×10" — খুব ছোট বিম</td></tr>
+        <tr><td>CB (Concealed Beam)</td><td>10"×6"</td></tr>
+        <tr><td>RB (Ring Beam)</td><td>10"×6" — 2-12Ø রড — প্যারাপেটের নিচে বৃত্তাকার বিম</td></tr>
+        <tr><td>স্ল্যাব পুরুত্ব</td><td>5"</td></tr>
+        <tr><td>স্ল্যাব রড</td><td>10mm Ø @ 5.5" C/C</td></tr>
+      </table>
+      <div class="callout tip">
+        <strong>📌 Ring Beam (RB) কী?</strong>
+        ছাদের প্যারাপেট দেওয়ালের নিচে এবং সিঁড়ির মাথায় যে বৃত্তাকার বা আয়তাকার বিম দেওয়া হয় তাকে Ring Beam বলে। এটি প্যারাপেটের ওজন বহন করে এবং দেওয়ালকে একসাথে বেঁধে রাখে।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">ছাদের স্ল্যাব এলাকা (S-49)</div>
+      <p>ছাদের মোট স্ল্যাব এলাকা গ্রাউন্ড ফ্লোরের চেয়ে ছোট — কারণ লিফট মেশিন রুম ও ওভারহেড ট্যাংক আলাদাভাবে ডিজাইন করা হয়েছে।</p>
+      <ul class="spec-list">
+        <li><span class="key">প্রধান স্ল্যাব এলাকা:</span> 16'-11" × 9'-2" ইত্যাদি</li>
+        <li><span class="key">এক্সট্রা টপ রড:</span> সব সাপোর্টে 2-10Ø এক্সট্রা</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-50 to S-55 OVERHEAD TANK ═══════════════ -->
+<div class="sheet-card" id="s50">
+  <div class="sheet-header">
+    <span class="sheet-number">S-50, S-51, S-52, S-53, S-54, S-55</span>
+    <span class="sheet-title">ওভারহেড ওয়াটার ট্যাংক (ছাদের পানির ট্যাংক)</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">ওভারহেড ট্যাংকের গঠন</div>
+      <div class="analogy">
+        <div class="label">🏺 ছাদের উপর পানির পাত্র</div>
+        ওভারহেড ট্যাংক হলো ছাদের উপর তৈরি পানির ট্যাংক। নিচের UGWR থেকে পাম্প দিয়ে পানি উঠিয়ে এখানে জমানো হয়। তারপর মাধ্যাকর্ষণ (gravity) দিয়ে নিচে পানি নামে — আলাদা পাম্প লাগে না।
+      </div>
+      <p>ওভারহেড ট্যাংকের দুটি স্তর: নিচের সাপোর্ট স্ট্রাকচার (বিম+স্ল্যাব) এবং উপরের ঢাকনা (টপ বিম+স্ল্যাব)।</p>
+    </div>
+    <div class="section">
+      <div class="section-title">বটম স্ট্রাকচার (S-50, S-51, S-52)</div>
+      <ul class="spec-list">
+        <li><span class="key">বিম:</span> শুধু FB1 (10"×15") — 8টি</li>
+        <li><span class="key">বটম স্ল্যাব পুরুত্ব:</span> 8"</li>
+        <li><span class="key">বটম স্ল্যাব রড:</span> 12mm Ø @ 4" C/C (ঘন এলাকায়) ও 12mm @ 5" C/C</li>
+        <li><span class="key">ট্যাংকের সাইজ:</span> 12' × 9' (প্রধান চেম্বার) + 9'-2" (পাশের অংশ)</li>
+      </ul>
+      <div class="callout warn">
+        <strong>⚠️ বটম স্ল্যাব কেন 8"?</strong>
+        পানিভর্তি ট্যাংকের ওজন প্রচুর। যদি 12' × 9' = 108 বর্গফুট ট্যাংকে 6 ফুট গভীর পানি থাকে, তবে পানির ওজনই প্রায় 400+ কেজি/বর্গফুট। তাই মেঝে মোটা ও বেশি রড দিতে হয়।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">টপ স্ট্রাকচার (S-53, S-54, S-55)</div>
+      <ul class="spec-list">
+        <li><span class="key">টপ বিম:</span> FB1 (10"×15") — 11টি</li>
+        <li><span class="key">টপ স্ল্যাব পুরুত্ব:</span> 5"</li>
+        <li><span class="key">টপ স্ল্যাব রড:</span> 10mm Ø @ 4" C/C (ঘন এলাকায়) ও 10mm @ 5" C/C</li>
+        <li><span class="key">ট্যাংকের মাপ:</span> 9' × 15'-6" পর্যন্ত</li>
+        <li><span class="key">ম্যানহোল:</span> 24" ব্যাস — পরিষ্কার করার জন্য</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-56 LINTEL/FALSE SLAB ═══════════════ -->
+<div class="sheet-card" id="s56">
+  <div class="sheet-header">
+    <span class="sheet-number">S-56</span>
+    <span class="sheet-title">লিন্টেল, ফলস স্ল্যাব ও সানশেডের ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">লিন্টেল (Lintel) কী?</div>
+      <div class="analogy">
+        <div class="label">🚪 দরজা-জানালার উপরের ব্রিজ</div>
+        দরজা বা জানালার উপরে দেওয়াল থাকে — সেই দেওয়ালের ওজন দরজার ফ্রেম সরাসরি বহন করতে পারে না। তাই দরজার উপরে একটি RCC বিম দেওয়া হয় যেটি দেওয়ালের লোড বহন করে পাশের দেওয়ালে ট্রান্সফার করে। এটাই লিন্টেল।
+      </div>
+      <table>
+        <tr><th>ক্লিয়ার স্প্যান</th><th>প্রস্থ</th><th>রড</th><th>স্টিরাপ</th></tr>
+        <tr><td>6'-0" পর্যন্ত</td><td>5" বা 10"</td><td>2-12Ø বা 4-12Ø</td><td>8mm Ø @ 6" C/C</td></tr>
+        <tr><td>6'-1" থেকে 9'-0"</td><td>5" বা 10"</td><td>4-12Ø বা 6-12Ø</td><td>8mm Ø @ 5" C/C</td></tr>
+        <tr><td>9'-1" থেকে 12'-0"</td><td>10"</td><td>4-12Ø</td><td>8mm Ø @ 5" C/C</td></tr>
+      </table>
+    </div>
+    <div class="section">
+      <div class="section-title">ফলস স্ল্যাব (False Slab) কী?</div>
+      <div class="analogy">
+        <div class="label">🧴 বেসিনের নিচের শেলফ</div>
+        রান্নাঘরের ক্যাবিনেটের উপরে, বেসিনের নিচে বা সাইডে ছোট ছোট কংক্রিটের প্ল্যাটফর্ম — এগুলোই ফলস স্ল্যাব। এতে হালকা রড দেওয়া হয়।
+      </div>
+      <ul class="spec-list">
+        <li><span class="key">রড:</span> 8mm Ø @ 6" C/C বা 8mm @ 7" C/C</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">সানশেড কী?</div>
+      <p>জানালার উপরে বৃষ্টি আটকানোর জন্য এগিয়ে আসা (cantilever) কংক্রিটের ছাজা। আর্কিটেকচারাল ড্রয়িং অনুযায়ী আকার নির্ধারিত।</p>
+      <ul class="spec-list">
+        <li><span class="key">রড:</span> 2-12mm Ø (মূল) + 8mm Ø @ 6" C/C বা 7" C/C (ক্রস রড)</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">প্যারাপেট ও ড্রপ ওয়াল</div>
+      <p>ছাদের চারপাশের দেওয়াল (প্যারাপেট) এবং নিচের দিকে ঝুলানো অলঙ্করণ (drop wall):</p>
+      <ul class="spec-list">
+        <li><span class="key">ভার্টিকাল রড:</span> 10mm Ø @ 6" C/C</li>
+        <li><span class="key">হরিজন্টাল রড:</span> 8mm Ø @ 7" C/C</li>
+        <li><span class="key">কর্নারে:</span> 4-10mm Ø — মোড়ের জায়গায় বিশেষ রড</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-57 BOUNDARY WALL ═══════════════ -->
+<div class="sheet-card" id="s57">
+  <div class="sheet-header">
+    <span class="sheet-number">S-57</span>
+    <span class="sheet-title">বাউন্ডারি ওয়াল ফুটিং — লেআউট ও ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">বাউন্ডারি ওয়াল ফাউন্ডেশন কী?</div>
+      <div class="analogy">
+        <div class="label">🧱 সীমানা প্রাচীরের পা</div>
+        সীমানা দেওয়াল যেন একটি দীর্ঘ পায়ের উপর দাঁড়ানো মানুষ — পাটা শক্ত মাটিতে থাকলেই দাঁড়াতে পারবে। বাউন্ডারি ফুটিং হলো সেই পা।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">লেআউট বিবরণ</div>
+      <ul class="spec-list">
+        <li><span class="key">ফুটিং সাইজ (BF):</span> 4'-0" × 3'-6" — আয়তাকার প্যাড ফুটিং</li>
+        <li><span class="key">স্প্যান:</span> 10'-0" C/C ব্যবধানে</li>
+        <li><span class="key">গ্রেড বিম:</span> GB2 — ফুটিং থেকে ফুটিংকে সংযুক্ত করে</li>
+        <li><span class="key">কলাম (BC = Boundary Column):</span> 13"×13"</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">ফুটিং রিইনফোর্সমেন্ট</div>
+      <ul class="spec-list">
+        <li><span class="key">তলার রড:</span> 12mm Ø @ 6" C/C (উভয় দিকে)</li>
+        <li><span class="key">নিচে লিন:</span> 3" পুরু 1:3:6 কংক্রিট</li>
+        <li><span class="key">ক্লিয়ার কভার:</span> 3" (নিচে), 1.5" (উপরে)</li>
+        <li><span class="key">বালি ভরাট:</span> 6" কম্প্যাক্টেড বালি (FM > 2.5)</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">বাউন্ডারি কলাম (BC) রড</div>
+      <ul class="spec-list">
+        <li><span class="key">মূল রড:</span> 4-12mm Ø + 2×3-12mm Ø = মোট 10 রড</li>
+        <li><span class="key">স্টিরাপ:</span> 10mm Ø @ 6" C/C</li>
+        <li><span class="key">ফুটিং সেকশন T1:</span> কলামের নিচে সরাসরি বসে, 16" গভীর</li>
+        <li><span class="key">ফুটিং সেকশন T2:</span> একই সাইজের আয়তাকার ফুটিং</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ S-58 OVERHEAD TANK SECTION ═══════════════ -->
+<div class="sheet-card" id="s58">
+  <div class="sheet-header">
+    <span class="sheet-number">S-58</span>
+    <span class="sheet-title">ওভারহেড ওয়াটার ট্যাংকের সেকশন ও পাইপিং ডিটেইলস</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">ট্যাংকের সম্পূর্ণ সেকশন ভিউ</div>
+      <p>এই পেজে ওভারহেড ট্যাংকের ভেতরের গঠন, পানির গভীরতা এবং পাইপের সংযোগ দেখানো হয়েছে।</p>
+      <ul class="spec-list">
+        <li><span class="key">বটম স্ল্যাব:</span> 8" পুরু</li>
+        <li><span class="key">টপ স্ল্যাব:</span> 5" পুরু</li>
+        <li><span class="key">ফ্রিবোর্ড (উপরে খালি):</span> 6"</li>
+        <li><span class="key">স্লাজ ডেপ্থ (তলায় জমা):</span> 6"</li>
+        <li><span class="key">ব্যবহারযোগ্য পানির গভীরতা:</span> 4'-6" ও 3'-0"</li>
+        <li><span class="key">ম্যানহোল:</span> 20" Ø — পরিষ্কার করার জন্য</li>
+      </ul>
+    </div>
+    <div class="section">
+      <div class="section-title">পাইপিং বিবরণ</div>
+      <table>
+        <tr><th>পাইপের নাম</th><th>সাইজ</th><th>কাজ</th></tr>
+        <tr><td>Suction Pipe</td><td>1½" Ø GI</td><td>পাম্প থেকে পানি টেনে আনে</td></tr>
+        <tr><td>Delivery Pipe</td><td>GI</td><td>ট্যাংক থেকে নিচে পানি সরবরাহ</td></tr>
+        <tr><td>Overflow Pipe</td><td>2" Ø GI</td><td>বেশি পানি উপচে পড়লে বের করে দেয়</td></tr>
+        <tr><td>Clean Out Pipe</td><td>2" Ø GI</td><td>ট্যাংক খালি করে পরিষ্কার করার জন্য</td></tr>
+        <tr><td>Vent Pipe</td><td>1" Ø GI</td><td>বায়ু চলাচলের জন্য — Goose Neck আকৃতি</td></tr>
+        <tr><td>Gate Valve</td><td>—</td><td>পানি বন্ধ/চালু করার ভালভ</td></tr>
+      </table>
+      <div class="analogy">
+        <div class="label">🚰 পানির ট্যাংকের সম্পূর্ণ ছবি</div>
+        একটি বালতির কথা ভাবুন। উপর থেকে পানি ঢালা হয় (Suction+Delivery), পানি বেশি হলে উপচে পড়ে (Overflow), নিচে ট্যাপ দিয়ে পানি বের হয় (Delivery), পরিষ্কার করতে হলে সব পানি বের করতে হয় (Clean Out), আর ভেতরে বাতাস চলাচলের জন্য ছিদ্র (Vent) — ঠিক এভাবেই ওভারহেড ট্যাংক কাজ করে।
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">স্টেয়ার হেড রুম স্ল্যাব</div>
+      <p>সিঁড়ির মাথায় (stair head room) একটি ছোট ছাদ থাকে — সাধারণত 3'-0" এর কিছুটা বেশি উচ্চতা।</p>
+      <ul class="spec-list">
+        <li><span class="key">দেওয়ালের রড:</span> 10mm Ø @ 5" C/C</li>
+        <li><span class="key">ছাদের রড:</span> 10mm Ø @ 7" C/C</li>
+        <li><span class="key">ক্লিয়ার কভার:</span> 1.5"</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SUMMARY ═══════════════ -->
+<div class="sheet-card" style="border: 2px solid var(--accent);">
+  <div class="sheet-header" style="background: linear-gradient(90deg, #92400e, #b45309);">
+    <span class="sheet-number" style="background: white; color: #92400e;">📊</span>
+    <span class="sheet-title">সম্পূর্ণ প্রজেক্টের সারসংক্ষেপ</span>
+  </div>
+  <div class="sheet-body">
+    <div class="section">
+      <div class="section-title">ভবনের কাঠামোগত পরিচিতি</div>
+      <table>
+        <tr><th>বিষয়</th><th>বিবরণ</th></tr>
+        <tr><td>ভবনের ধরন</td><td>7-তলা আবাসিক (5ম ও 6ষ্ঠ ডুপ্লেক্স)</td></tr>
+        <tr><td>ফাউন্ডেশন</td><td>Cast-in-Situ 20" Ø পাইল, 55 ফুট গভীর, মোট 31টি</td></tr>
+        <tr><td>পাইল ক্যাপ</td><td>PC2 (9টি), PC3 (3টি), PC4 (1টি)</td></tr>
+        <tr><td>কলাম</td><td>C1 থেকে C5, 5 ধরনের, মোট 13টি কলাম</td></tr>
+        <tr><td>বিম</td><td>GB, FB1-FB4, LB, CB, RB — বিভিন্ন ধরন</td></tr>
+        <tr><td>স্ল্যাব</td><td>5" (সাধারণ), 6" (বিশেষ), 8" (ট্যাংক/মেশিন রুম)</td></tr>
+        <tr><td>কংক্রিট</td><td>f'c = 3000–3500 psi (ব্যবহার অনুযায়ী)</td></tr>
+        <tr><td>স্টিল</td><td>fy = 420 MPa (B 420 DWR) সাধারণ, B 500 DWR পাইলে</td></tr>
+        <tr><td>ডিজাইন কোড</td><td>BNBC 2020 + ACI 318-08</td></tr>
+        <tr><td>পানি ব্যবস্থা</td><td>UGWR (মাটির নিচে) + ওভারহেড ট্যাংক (ছাদে)</td></tr>
+        <tr><td>বর্জ্য ব্যবস্থা</td><td>2টি সেপটিক ট্যাংক + 1টি সোক ওয়েল</td></tr>
+      </table>
+    </div>
+    <div class="section">
+      <div class="section-title">লোড ট্রান্সফারের পথ (Load Path)</div>
+      <div class="analogy">
+        <div class="label">⬇️ উপর থেকে নিচে যেভাবে লোড যায়</div>
+        <strong>মানুষ ও আসবাবের ওজন</strong><br>
+        ↓ স্ল্যাব (Slab) গ্রহণ করে<br>
+        ↓ বিম (Beam)-এ দেয়<br>
+        ↓ কলাম (Column)-এ দেয়<br>
+        ↓ পাইল ক্যাপ (Pile Cap)-এ দেয়<br>
+        ↓ পাইল (Pile)-এ দেয়<br>
+        ↓ গভীর মাটিতে চলে যায়
+        <br><br>
+        এই পথটি ঠিক একটি পাহাড়ের মতো — উপরে থেকে নিচে পর্যন্ত ধীরে ধীরে সব চাপ মাটিতে চলে যায়।
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main-content -->
+
+<footer style="background: var(--primary); color: #a8c4e0; text-align: center; padding: 24px; font-size: .85rem;">
+  <p>JS Rose Garden — স্ট্রাকচারাল ড্রয়িং ব্যাখ্যা | ব্যাখ্যা শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে | Green Architect কর্তৃক ডিজাইনকৃত মূল নথি অনুসরণীয়</p>
+</footer>
+</body>
+</html>
